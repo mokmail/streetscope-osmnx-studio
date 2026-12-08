@@ -20,10 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
----
-
-StreetScope bundles street-network data extracted from OpenStreetMap and
-distributed under the Open Data Commons Open Database License (ODbL);
-see https://www.openstreetmap.org/copyright. Basemap imagery is served by
-Esri and the OpenStreetMap tile servers and remains subject to their own
-terms of use.

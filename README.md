@@ -239,7 +239,7 @@ Edit the `DEMOS` list in that script to bundle different cities. Each demo is a 
 
 ## License
 
-[MIT](LICENSE) © 2026 Mohammed Kmail. Street-network data derived from OpenStreetMap stays under the ODbL — attribution is kept in the app footer, the exports and the license file.
+[MIT](LICENSE) © 2026 Mohammed Kmail. Street-network data derived from OpenStreetMap stays under the ODbL — attribution is kept in the app footer, the exports and the [NOTICE](NOTICE) file.
 
 ## Contributing
 

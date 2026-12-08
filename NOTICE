@@ -1,0 +1,20 @@
+StreetScope
+===========
+
+Code: MIT License — see LICENSE.
+
+Street-network data
+-------------------
+StreetScope bundles street-network data extracted from OpenStreetMap and
+distributes it under the Open Data Commons Open Database License (ODbL).
+© OpenStreetMap contributors — https://www.openstreetmap.org/copyright
+
+Basemaps and geocoding
+----------------------
+Basemap imagery is served by Esri and the OpenStreetMap tile servers and
+remains subject to their own terms of use. Geocoding uses Nominatim, which
+requires a valid identifying User-Agent (see .env.example).
+
+Upstream library
+----------------
+OSMnx by Geoff Boeing — MIT License — https://github.com/gboeing/osmnx
