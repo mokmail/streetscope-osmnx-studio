@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#0d1017"/>
+  <!-- kmail brush ring: red + green arcs, as in the maker's mark -->
+  <g fill="none" stroke-linecap="round" transform="rotate(-20 16 16)">
+    <circle cx="16" cy="16" r="12.2" stroke="#e2001a" stroke-width="3.1"
+            pathLength="100" stroke-dasharray="44 100" opacity=".95"/>
+    <circle cx="16" cy="16" r="12.2" stroke="#009245" stroke-width="2.5"
+            pathLength="100" stroke-dasharray="34 100" stroke-dashoffset="-52" opacity=".95"/>
+  </g>
+  <circle cx="9.4" cy="7.4" r="1.6" fill="#e2001a"/>
+  <!-- StreetScope streets nested inside the ring -->
+  <g stroke="#4fe3c6" stroke-width="2.1" stroke-linecap="round" fill="none">
+    <path d="M9.5 24 14.5 9M15 24 20 9M20.5 24 25 9"/>
+  </g>
+</svg>

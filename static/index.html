@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreetScope — OSMnx Studio</title>
+<meta name="description" content="Download, analyse and export OpenStreetMap street networks with OSMnx — right in the browser." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8V5h4M20 16v3h-4M4 16v3h4M20 8V5h-4"/><rect x="4" y="5" width="16" height="14" rx="1.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h.5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-heat" viewBox="0 0 24 24"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z"/><path d="M12 12c1.2 1.5 2 2.3 2 3.6a2 2 0 1 1-4 0c0-1.3.8-2.1 2-3.6Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M9.5 13.5h.01M13 13.5h.01M16.5 13.5h.01M8 16.5h8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6M20 14v6h-6M4 14v6h6M20 10V4h-6"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="brand-strip" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="StreetScope — an OSMnx studio by kmail">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="brand-ring"></span>
+        <span class="brand-chip">
+          <svg viewBox="0 0 32 32"><path d="M5 26 13 6M12 26 20 6M19 26 27 6"/></svg>
+        </span>
+      </span>
+      <span class="brand-text">
+        <strong>StreetScope</strong>
+        <span>OSMnx Studio <em class="brand-by">by kmail</em></span>
+      </span>
+    </a>
+
+    <div class="topbar-meta">
+      <span class="pill" id="engine-pill" title="OSMnx and Overpass mirror in use">
+        <span class="dot"></span><span id="engine-text">connecting…</span>
+      </span>
+      <a class="icon-btn" href="https://github.com/gboeing/osmnx" target="_blank" rel="noopener"
+         title="OSMnx on GitHub" aria-label="OSMnx on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.8-4.6 5 .4.3.7.9.7 1.9v2.9c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>
+      </a>
+      <button class="icon-btn" id="shortcut-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg><use href="#i-keyboard"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" title="Toggle light / dark" aria-label="Toggle theme">
+        <svg class="icon-moon"><use href="#i-moon"/></svg>
+        <svg class="icon-sun"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn mobile-only" id="sheet-btn" aria-label="Open controls">
+        <svg><use href="#i-layers"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Workflow controls">
+    <div class="sidebar-scroll">
+
+      <!-- STEP 1 ------------------------------------------------------- -->
+      <section class="card" id="card-area">
+        <header class="card-head">
+          <span class="step" id="step-area">1</span>
+          <div>
+            <h2>Choose an area</h2>
+            <p>Search a place, drop a pin, draw a box or load a bundled demo.</p>
+          </div>
+        </header>
+
+        <div class="segmented" role="tablist" aria-label="Area selection mode">
+          <button class="seg is-active" role="tab" data-area="search" aria-selected="true">Search</button>
+          <button class="seg" role="tab" data-area="point" aria-selected="false">Pin</button>
+          <button class="seg" role="tab" data-area="box" aria-selected="false">Box</button>
+          <button class="seg" role="tab" data-area="demo" aria-selected="false">Demos</button>
+        </div>
+
+        <div class="panel is-active" data-panel="search">
+          <label class="searchbox" for="search-input">
+            <svg class="i"><use href="#i-search"/></svg>
+            <input id="search-input" type="search" placeholder="Modena, Italy · Eixample, Barcelona…"
+                   autocomplete="off" spellcheck="false" aria-describedby="search-hint" />
+            <kbd>/</kbd>
+          </label>
+          <p class="hint" id="search-hint">Pick a suggestion to use its OpenStreetMap boundary.</p>
+          <ul class="results" id="search-results" role="listbox" aria-label="Place suggestions"></ul>
+          <div class="chosen" id="chosen-place" hidden>
+            <div class="chosen-body">
+              <strong id="chosen-title"></strong>
+              <span id="chosen-sub"></span>
+            </div>
+            <button class="icon-btn tiny" id="chosen-clear" aria-label="Clear selected place">
+              <svg><use href="#i-close"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="point">
+          <button class="btn ghost full" id="pick-point-btn" data-mode="pick-point">
+            <svg class="i"><use href="#i-pin"/></svg><span>Drop a pin on the map</span>
+          </button>
+          <div class="field">
+            <div class="field-row">
+              <label for="radius-range">Radius</label>
+              <output id="radius-out">700 m</output>
+            </div>
+            <input id="radius-range" type="range" min="150" max="2500" step="50" value="700" />
+            <p class="hint">Distances are measured from the pin; Overpass returns the square around it.</p>
+          </div>
+          <div class="readout" id="point-readout">No pin yet — click the map.</div>
+        </div>
+
+        <div class="panel" data-panel="box">
+          <button class="btn ghost full" id="draw-box-btn" data-mode="draw-box">
+            <svg class="i"><use href="#i-box"/></svg><span>Draw a bounding box</span>
+          </button>
+          <div class="readout" id="box-readout">Hold and drag on the map to define an area.</div>
+          <p class="hint">Shift-free: just drag. Press <kbd>Esc</kbd> to cancel.</p>
+        </div>
+
+        <div class="panel" data-panel="demo">
+          <ul class="demo-list" id="demo-list" aria-label="Bundled demo networks">
+            <li class="skeleton"></li><li class="skeleton"></li>
+          </ul>
+          <p class="hint">Demos ship with the app, and every area you analyse is kept on disk — reopening one costs no download.</p>
+          <div class="recent" id="recent-wrap" hidden>
+            <h3 class="recent-head">
+              <span>Analysed areas</span>
+              <span class="recent-note">cached on disk</span>
+            </h3>
+            <ul class="recent-list" id="recent-list" aria-label="Previously analysed areas"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 ------------------------------------------------------- -->
+      <section class="card" id="card-type">
+        <header class="card-head">
+          <span class="step" id="step-type">2</span>
+          <div>
+            <h2>Network type</h2>
+            <p>Which ways should be routable?</p>
+          </div>
+        </header>
+        <div class="type-grid" id="type-grid" role="radiogroup" aria-label="Network type"></div>
+
+        <details class="advanced">
+          <summary>Advanced options</summary>
+          <div class="switch-row">
+            <label class="switch">
+              <input type="checkbox" id="opt-simplify" checked />
+              <span class="track"><span class="thumb"></span></span>
+              <span class="switch-label">Simplify topology
+                <em>Collapse degree-2 nodes into street segments.</em>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="opt-retain-all" />
+              <span class="track"><span class="thumb"></span></span>
+              <span class="switch-label">Keep all components
+                <em>Also keep islands disconnected from the main network.</em>
+              </span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="opt-filter">Custom Overpass way filter</label>
+            <input id="opt-filter" type="text" placeholder='e.g. ["highway"~"primary|secondary"]'
+                   spellcheck="false" />
+            <p class="hint">Raw OSMnx <code>custom_filter</code> — leave empty for the network-type defaults.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- STEP 3: build ----------------------------------------------- -->
+      <section class="card card-build">
+        <button class="btn primary full big" id="build-btn">
+          <svg class="i"><use href="#i-spark"/></svg>
+          <span>Build network</span>
+        </button>
+        <div class="build-progress" id="build-progress" hidden>
+          <div class="bar"><span id="build-bar"></span></div>
+          <p id="build-step" aria-live="polite">Queued…</p>
+        </div>
+        <p class="footnote" id="build-note">Downloads OpenStreetMap data through OSMnx.</p>
+      </section>
+
+      <!-- STEP 4: insights -------------------------------------------- -->
+      <section class="card" id="card-insights" hidden>
+        <header class="card-head">
+          <span class="step done" id="step-insights"><svg><use href="#i-check"/></svg></span>
+          <div>
+            <h2 id="insights-title">Insights</h2>
+            <p id="insights-sub">Network summary</p>
+          </div>
+        </header>
+
+        <div class="metric-list" id="metric-list"></div>
+
+        <figure class="rose-wrap">
+          <canvas id="rose" width="440" height="440" role="img"
+                  aria-label="Polar histogram of street orientations"></canvas>
+          <figcaption>
+            <span>Street orientation</span>
+            <strong id="entropy-out">—</strong>
+          </figcaption>
+        </figure>
+
+        <div class="bars-block">
+          <h3>Intersection degree <span class="tag" id="degree-avg">avg —</span></h3>
+          <div class="bars" id="degree-bars"></div>
+        </div>
+        <div class="bars-block">
+          <h3>Segment length <span class="tag" id="seg-avg">avg —</span></h3>
+          <div class="bars" id="segment-bars"></div>
+        </div>
+        <div class="bars-block">
+          <h3>Way types</h3>
+          <div class="bars" id="highway-bars"></div>
+        </div>
+      </section>
+
+      <!-- STEP 5: analysis -------------------------------------------- -->
+      <section class="card" id="card-tools" hidden>
+        <header class="card-head">
+          <span class="step done"><svg><use href="#i-check"/></svg></span>
+          <div>
+            <h2>Analyse</h2>
+            <p>Routing, reachability and centrality on the loaded graph.</p>
+          </div>
+        </header>
+
+        <div class="segmented small" role="tablist" aria-label="Analysis tools">
+          <button class="seg is-active" role="tab" data-tool="route" aria-selected="true">Route</button>
+          <button class="seg" role="tab" data-tool="iso" aria-selected="false">Reach</button>
+          <button class="seg" role="tab" data-tool="centrality" aria-selected="false">Centrality</button>
+        </div>
+
+        <div class="tool-panel is-active" data-tool-panel="route">
+          <p class="hint">Click the map twice — start, then destination. Routes follow the graph, not the crow.</p>
+          <button class="btn ghost full" id="pick-route-btn" data-mode="pick-route">
+            <svg class="i"><use href="#i-route"/></svg><span>Pick two points</span>
+          </button>
+          <div class="readout split" id="route-readout">
+            <span><em>From</em> —</span><span><em>To</em> —</span>
+          </div>
+          <div class="result-grid" id="route-result" hidden></div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="iso">
+          <p class="hint">Click the map to place the origin, then choose how far to reach.</p>
+          <div class="segmented tiny" id="iso-mode" role="tablist" aria-label="Reach mode">
+            <button class="seg is-active" data-iso-mode="distance" role="tab" aria-selected="true">Distance</button>
+            <button class="seg" data-iso-mode="time" role="tab" aria-selected="false">Walking time</button>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <label for="iso-range" id="iso-label">Radius</label>
+              <output id="iso-out">500 m</output>
+            </div>
+            <input id="iso-range" type="range" min="1" max="30" step="1" value="5" />
+          </div>
+          <button class="btn ghost full" id="pick-iso-btn" data-mode="pick-iso">
+            <svg class="i"><use href="#i-circle"/></svg><span>Pick an origin</span>
+          </button>
+          <div class="result-grid" id="iso-result" hidden></div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="centrality">
+          <p class="hint">Sampled edge betweenness: which streets carry the most through-traffic?</p>
+          <div class="field">
+            <div class="field-row">
+              <label for="bc-range">Sample size</label>
+              <output id="bc-out">80 sources</output>
+            </div>
+            <input id="bc-range" type="range" min="10" max="300" step="10" value="80" />
+          </div>
+          <button class="btn ghost full" id="run-centrality">
+            <svg class="i"><use href="#i-heat"/></svg><span>Compute centrality</span>
+          </button>
+          <div class="result-grid" id="centrality-result" hidden></div>
+          <div class="legend-scale" id="bc-legend" hidden>
+            <span>low</span><div class="scale"></div><span>high</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: export ---------------------------------------------- -->
+      <section class="card" id="card-export" hidden>
+        <header class="card-head">
+          <span class="step done"><svg><use href="#i-check"/></svg></span>
+          <div>
+            <h2>Export</h2>
+            <p>Take the graph and its metrics with you.</p>
+          </div>
+        </header>
+        <div class="export-grid">
+          <a class="btn ghost export" data-export="graphml">
+            <svg class="i"><use href="#i-download"/></svg>
+            <span><strong>GraphML</strong><em>nodes, edges, geometry</em></span>
+          </a>
+          <a class="btn ghost export" data-export="geojson">
+            <svg class="i"><use href="#i-download"/></svg>
+            <span><strong>GeoJSON</strong><em>edges with attributes</em></span>
+          </a>
+          <a class="btn ghost export" data-export="csv">
+            <svg class="i"><use href="#i-download"/></svg>
+            <span><strong>Stats CSV</strong><em>metrics + orientation</em></span>
+          </a>
+          <a class="btn ghost export" data-export="png">
+            <svg class="i"><use href="#i-download"/></svg>
+            <span><strong>Figure PNG</strong><em>bearing-coloured plot</em></span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="sidebar-foot">
+        <p>Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors ·
+           powered by <a href="https://github.com/gboeing/osmnx" target="_blank" rel="noopener">OSMnx</a> <span id="osmnx-version"></span></p>
+        <p class="dim">Built for exploration, not for production routing.</p>
+        <p class="kmail-credit"><span class="kmail-credit-ring" aria-hidden="true"></span>
+           A <strong>kmail</strong> studio project</p>
+      </footer>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="map" id="map" role="application" aria-label="Street network map"></div>
+
+    <div class="statsbar" id="statsbar" hidden aria-label="Network metrics"></div>
+
+    <div class="map-controls">
+      <div class="basemap" id="basemap" role="group" aria-label="Basemap">
+        <button data-basemap="dark" class="is-active" title="Dark basemap">Dark</button>
+        <button data-basemap="streets" title="OpenStreetMap streets">Streets</button>
+        <button data-basemap="satellite" title="Satellite imagery">Satellite</button>
+      </div>
+      <div class="map-toggles">
+        <button class="chip-toggle" id="toggle-bearing" aria-pressed="true" title="Colour edges by bearing">
+          <span class="swatch wheel"></span>Bearing colour
+        </button>
+        <button class="chip-toggle" id="toggle-nodes" aria-pressed="false" title="Show intersections">
+          <span class="swatch dot"></span>Nodes
+        </button>
+        <button class="chip-toggle" id="toggle-fit" title="Zoom to the network">
+          <svg class="i"><use href="#i-expand"/></svg>Fit
+        </button>
+      </div>
+    </div>
+
+    <div class="map-legend" id="map-legend" hidden></div>
+
+    <div class="hintbar" id="hintbar" hidden>
+      <span class="pulse"></span><span id="hint-text">Click the map…</span>
+      <button class="ghost-link" id="hint-cancel">Cancel <kbd>Esc</kbd></button>
+    </div>
+
+    <div class="statusbar">
+      <span id="status-source">No network loaded</span>
+      <span class="sep"></span>
+      <span id="status-cursor">—</span>
+      <span class="sep"></span>
+      <span id="status-zoom">z—</span>
+    </div>
+
+    <div class="empty-state" id="empty-state" aria-hidden="true">
+      <div class="empty-mark"></div>
+    </div>
+
+    <div class="loading" id="loading" hidden>
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="loading-body">
+          <strong id="loading-title">Building network</strong>
+          <p id="loading-step">Talking to Overpass…</p>
+          <div class="bar"><span id="loading-bar"></span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog class="sheet-dialog" id="shortcuts">
+  <header>
+    <h2>Keyboard shortcuts</h2>
+    <button class="icon-btn" id="shortcuts-close" aria-label="Close">
+      <svg><use href="#i-close"/></svg>
+    </button>
+  </header>
+  <dl>
+    <div><dt><kbd>/</kbd></dt><dd>Focus the place search</dd></div>
+    <div><dt><kbd>B</kbd></dt><dd>Build the network</dd></div>
+    <div><dt><kbd>P</kbd></dt><dd>Drop a pin</dd></div>
+    <div><dt><kbd>D</kbd></dt><dd>Draw a bounding box</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>Pick a route</dd></div>
+    <div><dt><kbd>I</kbd></dt><dd>Pick an isochrone origin</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Fit the network on screen</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Cancel the current map action</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>Show this panel</dd></div>
+  </dl>
+  <footer>
+    <p>StreetScope is a thin, opinionated UI over <a href="https://github.com/gboeing/osmnx" target="_blank" rel="noopener">OSMnx</a>’s
+      download, model, analyse and plot functions.</p>
+  </footer>
+</dialog>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

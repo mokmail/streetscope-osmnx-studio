@@ -1,0 +1,35 @@
+# --- Python -----------------------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- runtime artefacts (rebuilt on demand) ----------------------------------
+cache/
+data/exports/
+data/areas/
+*.log
+demo_build.log
+server.log
+
+# --- local configuration ----------------------------------------------------
+.env
+.env.local
+!.env.example
+
+# --- OS / editors -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+linkedin-article.md
+PUBLISHING.md
+cache
+docs/PUBLISHING.md
+docs/linkedin-article.md

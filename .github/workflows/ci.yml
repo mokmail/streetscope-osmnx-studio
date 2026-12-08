@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: End-to-end smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      MPLBACKEND: Agg
+      # The smoke test only uses the bundled GraphML demos, so no Overpass
+      # access is needed — CI stays green even when public mirrors are down.
+      OSMNX_TIMEOUT: "60"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Byte-compile the backend
+        run: python -m compileall -q app scripts
+
+      - name: Start StreetScope
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8000/api/health > /dev/null; then
+              echo "API is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not start in time"
+          cat server.log
+          exit 1
+
+      - name: Smoke test the API
+        run: python scripts/smoke_test.py --url http://127.0.0.1:8000
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: server.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# generated / binary payloads — keep diffs and line-ending churn out of Git
+*.graphml -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
+
+# shell scripts must stay LF so `./run.sh` works everywhere
+*.sh text eol=lf

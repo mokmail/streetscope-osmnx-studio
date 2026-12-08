@@ -1,0 +1,16 @@
+# StreetScope runtime dependencies
+# OSMnx pulls in networkx, geopandas, shapely, pandas, numpy, pyproj, requests.
+osmnx>=2.2.0,<3.0.0
+
+# optional OSMnx extras used by StreetScope:
+scipy>=1.11          # street orientation entropy
+scikit-learn>=1.3    # nearest-node lookups on unprojected graphs
+
+# web stack
+fastapi>=0.110
+uvicorn[standard]>=0.29
+requests>=2.31
+python-dotenv>=1.0    # optional: reads .env for local overrides
+
+# figure export
+matplotlib>=3.8
